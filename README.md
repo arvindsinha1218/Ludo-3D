@@ -1,8 +1,12 @@
 # Ludo-3D
 
+**[Play now in your browser](https://arvindsinha1218.github.io/Ludo-3D/)**
+
+![The game in play: elephants, parrots, tigers and peacocks on a four-colour Ludo board in a palace lotus pool](screenshot.png)
+
 A 3D animated Ludo game for the browser, set in a palace courtyard at dusk. Race elephants, parrots, tigers and peacocks around the board.
 
-## Play
+## Run it yourself
 
 Open `index.html` in a modern browser. There is nothing to install or build, but you need an internet connection the first time: the page loads three.js and its fonts from public CDNs.
 
@@ -25,3 +29,7 @@ Two to four players, each a person or the computer. The game saves itself in you
 - You need the exact number to reach the middle. The first player to get every piece home wins.
 
 Options: a short game with two pieces each, pairs that block rivals, and faster moves.
+
+## License
+
+Released under the [MIT License](LICENSE).
