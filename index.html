@@ -23,6 +23,7 @@ nav{display:flex;gap:8px}
 nav button{width:46px;height:46px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center}
 nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 nav [hidden]{display:none}
+#bfull .leave,#bfull.full .enter{display:none}#bfull.full .leave{display:inline}
 nav [aria-pressed=false]{background:#c9b79c}
 nav [aria-pressed=false] .on,nav [aria-pressed=true] .off{display:none}
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:5px solid var(--gold);padding:26px max(16px,calc(50vw - 600px)) 14px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:center}
@@ -95,7 +96,7 @@ dialog p{margin:10px 0}
  <nav>
   <button id="bcam" aria-label="Reset the view" title="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8c-3 0-5.500 1.500-7 4M5 3v5h5"/></svg></button>
   <button id="bsnd" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 8.500a5 5 0 010 7M19.500 6a9 9 0 010 12"/><path class="off" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
-  <button id="bfull" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="bfull" aria-label="Full screen" title="Full screen (F)" hidden><svg viewBox="0 0 24 24"><path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="leave" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <button id="bset" aria-label="Players and rules" title="Players and rules"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/></svg></button>
  </nav>
 </header>
@@ -521,8 +522,12 @@ $('again').onclick=()=>{unlock();newGame()};$('roll').onclick=tryRoll;
 $('on').onclick=()=>{$('win').close();S.over=false;step();begin()};
 $('bsnd').onclick=()=>{S.sound=!S.sound;unlock();$('bsnd').setAttribute('aria-pressed',S.sound);save()};
 $('bcam').onclick=()=>{view.th%=2*PI;if(abs(view.th)>PI)view.th-=2*PI*Math.sign(view.th);const a={...view};let t=0;fx.push({t:0,d:.5,f:k=>{t=ease(k);for(const i of['th','ph','zoom'])view[i]=a[i]+(HOMEV[i]-a[i])*t}})};
-const root=document.documentElement;$('bfull').hidden=!document.fullscreenEnabled;$('bfull').onclick=()=>(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>say('Full screen isn’t available here'));
-document.addEventListener('fullscreenchange',()=>{const t=document.fullscreenElement?'Exit full screen':'Full screen';$('bfull').title=t;$('bfull').setAttribute('aria-label',t)});
+/* full screen, with Safari's prefixed version; the button stays hidden where the browser doesn't allow it, such as on iPhone */
+const root=document.documentElement,fullEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const goFull=async()=>{try{await(fullEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root))}catch{say('Full screen isn’t available here')}};
+const showFull=()=>{const on=!!fullEl(),b=$('bfull'),t=on?'Exit full screen':'Full screen';b.classList.toggle('full',on);b.setAttribute('aria-label',t);b.title=t+' (F)';fit()};
+$('bfull').hidden=!canFull;$('bfull').onclick=goFull;document.addEventListener('fullscreenchange',showFull);document.addEventListener('webkitfullscreenchange',showFull);
+addEventListener('keydown',e=>{if(canFull&&e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select')&&!document.querySelector('dialog[open]'))goFull()});
 addEventListener('keydown',e=>{if(e.repeat||document.querySelector('dialog[open]')||e.target.closest('input,select'))return;if(options&&'1234'.includes(e.key)){choose(e.key-1);return}if((e.code==='Space'||e.code==='Enter')&&!e.target.closest('button')){e.preventDefault();tryRoll()}});
 
 /* ---------- loop ---------- */

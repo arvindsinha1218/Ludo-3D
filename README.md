@@ -61,8 +61,9 @@ The first player to get every piece to the middle wins. If at least two others a
 | Move a piece | Click the piece, its ring or its move button | 1 to 4 |
 | Turn the board | Drag | |
 | Zoom | Scroll or pinch | |
+| Full screen | The full-screen button | F |
 
-The buttons at the top right reset the view, turn sound on or off, go full screen (where the browser allows it), and open the players and rules.
+The buttons at the top right reset the view, turn sound on or off, switch full screen on and off, and open the players and rules. The full-screen button only appears where the browser allows it, so you won't see it on an iPhone.
 
 ## Options
 
